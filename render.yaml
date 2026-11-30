@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: movie-recommender-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
+      - key: TMDB_API_KEY
+        sync: false
+
+  - type: web
+    name: movie-recommender-ui
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
+      - key: API_BASE
+        value: https://movie-recommender-api.onrender.com
